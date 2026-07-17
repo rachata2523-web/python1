@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Quest: อัศวินโค้ดดิ้ง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --panel-bg: #16213e;
+            --primary: #0f3460;
+            --accent: #e94560;
+            --success: #4ecca3;
+            --text-light: #eeeeee;
+            --code-bg: #000000;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: radial-gradient(circle at top right, #1f2943, #1a1a2e);
+        }
+
+        .container {
+            width: 95%;
+            max-width: 800px;
+            background: var(--panel-bg);
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.7), 0 0 10px var(--accent);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid var(--primary);
+        }
+
+        h1, h2, h3 { text-align: center; margin-bottom: 20px; color: var(--accent); }
+        h1 { font-size: 32px; text-shadow: 0 0 10px var(--accent); }
+
+        /* Screens */
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Inputs & Buttons */
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid var(--primary);
+            background: #2a2a4a;
+            color: white;
+            font-size: 18px;
+            font-family: 'Prompt', sans-serif;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        input[type="text"]:focus { border-color: var(--accent); }
+
+        button {
+            background: linear-gradient(45deg, #e94560, #b02a43);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(233, 69, 96, 0.6); }
+        button.btn-success { background: linear-gradient(45deg, #4ecca3, #369b7b); box-shadow: 0 5px 15px rgba(78, 204, 163, 0.4); }
+        button.btn-info { background: linear-gradient(45deg, #0f3460, #16213e); border: 1px solid var(--primary); }
+
+        /* Game Header */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            background: #0b1325;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        /* Quest & Code Area */
+        .quest-box {
+            background: #2a2a4a;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid var(--success);
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .code-area {
+            background: var(--code-bg);
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 20px;
+            color: #a6e22e;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        .code-input-inline {
+            background: transparent;
+            border: none;
+            border-bottom: 2px dashed var(--accent);
+            color: #fd971f;
+            font-family: 'Fira Code', monospace;
+            font-size: 20px;
+            width: 150px;
+            text-align: center;
+            outline: none;
+        }
+        
+        .code-input-area {
+            width: 100%;
+            background: transparent;
+            border: 1px dashed var(--accent);
+            color: #fd971f;
+            font-family: 'Fira Code', monospace;
+            font-size: 18px;
+            padding: 10px;
+            margin-top: 10px;
+            resize: vertical;
+            outline: none;
+            min-height: 100px;
+        }
+
+        /* Result & Leaderboard */
+        .medal-icon { font-size: 80px; margin: 20px 0; text-align: center; display: block; }
+        .score-display { font-size: 40px; text-align: center; color: var(--success); font-weight: bold; margin-bottom: 20px; }
+        .fail-text { color: var(--accent); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; color: white; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--primary); }
+        th { background-color: var(--primary); }
+        tr:nth-child(even) { background-color: rgba(255,255,255,0.05); }
+
+        /* Animations */
+        .shake { animation: shake 0.5s; border-color: red !important; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- หน้าล็อกอิน -->
+    <div id="loginScreen" class="screen active">
+        <h1>🗡️ Python Quest 🛡️<br><span style="font-size: 20px; color: var(--success);">อัศวินโค้ดดิ้งตะลุยด่าน</span></h1>
+        <p style="text-align: center; margin-bottom: 30px;">ยินดีต้อนรับอัศวินฝึกหัด! จงระบุนามของท่านก่อนเริ่มภารกิจ 20 ด่าน</p>
+        <input type="text" id="playerName" placeholder="พิมพ์ชื่อ-นามสกุล หรือ ฉายาของคุณ..." autocomplete="off">
+        <button onclick="startGame()">เริ่มการผจญภัย!</button>
+        <button class="btn-info" style="margin-top: 15px;" onclick="showLeaderboard()">🏆 ดูหอเกียรติยศ (Leaderboard)</button>
+    </div>
+
+    <!-- หน้าเล่นเกม -->
+    <div id="gameScreen" class="screen">
+        <div class="game-header">
+            <div>อัศวิน: <span id="uiPlayerName" style="color: var(--success);">Player</span></div>
+            <div>ด่านที่: <span id="uiLevel" style="color: #f1c40f;">1 / 20</span></div>
+            <div>HP (คะแนน): <span id="uiScore" style="color: var(--success);">0</span></div>
+        </div>
+
+        <div class="quest-box" id="questText">
+            ภารกิจ: พิมพ์คำสั่งเพื่อ...
+        </div>
+
+        <div class="code-area" id="codeArea">
+            <!-- โค้ดจะถูกสร้างด้วย JS -->
+        </div>
+
+        <button id="submitBtn" onclick="checkAnswer()">ร่ายเวทย์! (ส่งคำตอบ)</button>
+    </div>
+
+    <!-- หน้าสรุปผล -->
+    <div id="resultScreen" class="screen">
+        <h1 id="resultTitle">สรุปผลการผจญภัย</h1>
+        <div id="medalIcon" class="medal-icon">🥇</div>
+        <div id="finalScore" class="score-display">0 / 20</div>
+        <p id="resultDesc" style="text-align: center; font-size: 18px; margin-bottom: 30px;"></p>
+        
+        <button id="restartBtn" onclick="location.reload()">กลับสู่หน้าแรก</button>
+        <button class="btn-info" style="margin-top: 15px;" onclick="showLeaderboard()">🏆 ดูหอเกียรติยศ</button>
+    </div>
+
+    <!-- หน้า Leaderboard -->
+    <div id="leaderboardScreen" class="screen">
+        <h1>🏆 หอเกียรติยศ</h1>
+        <div style="max-height: 300px; overflow-y: auto;">
+            <table id="leaderboardTable">
+                <tr><th>อันดับ</th><th>ชื่ออัศวิน</th><th>คะแนน</th><th>ผลลัพธ์</th></tr>
+                <!-- ข้อมูลจะถูกเติมด้วย JS -->
+            </table>
+        </div>
+        <button style="margin-top: 20px;" onclick="location.reload()">กลับสู่หน้าแรก</button>
+    </div>
+</div>
+
+<script>
+    // ฐานข้อมูลคำถาม (รวม 20+ ข้อ เพื่อให้ระบบสุ่มมา 20 ข้อ)
+    const allQuests = [
+        { type: 'inline', quest: 'ใช้ฟังก์ชันเพื่อแสดงข้อความ "Hello" ออกทางหน้าจอ', before: '', after: '("Hello")', answers: ['print'] },
+        { type: 'inline', quest: 'สร้างตัวแปรชื่อ x และกำหนดค่าให้เท่ากับ 10', before: 'x ', after: ' 10', answers: ['=', '=='] }, // ยืดหยุ่นเผื่อเด็กพิมพ์ ==
+        { type: 'inline', quest: 'รับข้อมูลจากผู้ใช้งานและเก็บไว้ในตัวแปร name', before: 'name = ', after: '("Enter name: ")', answers: ['input'] },
+        { type: 'inline', quest: 'แปลงค่าในตัวแปร age ให้เป็นตัวเลขจำนวนเต็ม', before: 'age = ', after: '("15")', answers: ['int'] },
+        { type: 'inline', quest: 'เช็คชนิดข้อมูลของตัวแปร y', before: 'print(', after: '(y))', answers: ['type'] },
+        { type: 'inline', quest: 'สร้างเงื่อนไขตรวจสอบว่า x มากกว่า 50 หรือไม่', before: 'if x ', after: ' 50:', answers: ['>'] },
+        { type: 'inline', quest: 'หากเงื่อนไข if ไม่เป็นจริง ให้ทำคำสั่งถัดไป', before: '', after: ':', answers: ['else'] },
+        { type: 'inline', quest: 'สร้างเงื่อนไขเพิ่มเติม (Else If) ตรวจสอบว่า x เท่ากับ 50 หรือไม่', before: '', after: ' x == 50:', answers: ['elif'] },
+        { type: 'inline', quest: 'ใช้ Loop ทำซ้ำจำนวน 5 รอบ', before: 'for i in ', after: '(5):', answers: ['range'] },
+        { type: 'inline', quest: 'เขียนคำสั่ง While Loop ให้ทำงานเมื่อ x น้อยกว่า 10', before: 'while x ', after: ' 10:', answers: ['<'] },
+        { type: 'inline', quest: 'สร้างฟังก์ชันชื่อ my_function', before: '', after: ' my_function():', answers: ['def'] },
+        { type: 'inline', quest: 'คืนค่า (Return) ตัวแปร result ออกจากฟังก์ชัน', before: '', after: ' result', answers: ['return'] },
+        { type: 'inline', quest: 'นำเข้าไลบรารี math เพื่อใช้คำนวณคณิตศาสตร์', before: '', after: ' math', answers: ['import'] },
+        { type: 'inline', quest: 'สร้าง List เก็บผลไม้ 3 ชนิด', before: 'fruits = ', after: '"apple", "banana", "cherry"]', answers: ['['] },
+        { type: 'inline', quest: 'เข้าถึงข้อมูลตำแหน่งแรก (Index 0) ของ List fruits', before: 'print(fruits[', after: '])', answers: ['0'] },
+        { type: 'inline', quest: 'เพิ่มคำว่า "orange" ลงใน List fruits', before: 'fruits.', after: '("orange")', answers: ['append'] },
+        { type: 'inline', quest: 'หาความยาว (จำนวนข้อมูล) ใน List fruits', before: 'total = ', after: '(fruits)', answers: ['len'] },
+        { type: 'inline', quest: 'แสดงข้อความ "Python" จำนวน 3 ครั้งติดกัน', before: 'print("Python" ', after: ' 3)', answers: ['*'] },
+        { type: 'textarea', quest: 'เขียนคำสั่ง 1 บรรทัด เพื่อแสดงข้อความว่า I love Python', answerRegex: /print\s*\(\s*["']I love Python["']\s*\)/ },
+        { type: 'textarea', quest: 'สร้างตัวแปร score และกำหนดให้มีค่าเท่ากับ 100', answerRegex: /score\s*=\s*100/ },
+        { type: 'textarea', quest: 'เขียนคำสั่งยุติการทำงานของ Loop (กระโดดออกจาก Loop)', answerRegex: /break/ },
+        { type: 'textarea', quest: 'เขียนคำสั่งข้ามการทำงานรอบปัจจุบันใน Loop ไปรอบถัดไป', answerRegex: /continue/ }
+    ];
+
+    let gameQuests = [];
+    let currentLevel = 0;
+    let score = 0;
+    let playerName = "";
+    const TOTAL_LEVELS = 20;
+    const PASS_PERCENTAGE = 0.9;
+
+    function shuffleArray(array) {
+        return array.sort(() => 0.5 - Math.random());
+    }
+
+    function startGame() {
+        const nameInput = document.getElementById('playerName').value.trim();
+        if (nameInput === "") {
+            alert("อัศวิน! โปรดบอกนามของท่านก่อน!");
+            return;
+        }
+        playerName = nameInput;
+        
+        // สุ่มโจทย์มา 20 ข้อ
+        gameQuests = shuffleArray([...allQuests]).slice(0, TOTAL_LEVELS);
+        
+        document.getElementById('loginScreen').classList.remove('active');
+        document.getElementById('gameScreen').classList.add('active');
+        document.getElementById('uiPlayerName').innerText = playerName;
+        
+        currentLevel = 0;
+        score = 0;
+        loadLevel();
+    }
+
+    function loadLevel() {
+        document.getElementById('uiLevel').innerText = `${currentLevel + 1} / ${TOTAL_LEVELS}`;
+        document.getElementById('uiScore').innerText = score;
+        
+        const q = gameQuests[currentLevel];
+        document.getElementById('questText').innerHTML = `<b>ภารกิจที่ ${currentLevel + 1}:</b> ${q.quest}`;
+        
+        const codeArea = document.getElementById('codeArea');
+        if (q.type === 'inline') {
+            codeArea.innerHTML = `${q.before}<input type="text" id="answerInput" class="code-input-inline" autocomplete="off">${q.after}`;
+            setTimeout(() => document.getElementById('answerInput').focus(), 100);
+        } else if (q.type === 'textarea') {
+            codeArea.innerHTML = `<textarea id="answerInput" class="code-input-area" placeholder="พิมพ์โค้ดของคุณที่นี่..."></textarea>`;
+            setTimeout(() => document.getElementById('answerInput').focus(), 100);
+        }
+
+        // กด Enter ส่งคำตอบได้
+        document.getElementById('answerInput').addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                checkAnswer();
+            }
+        });
+    }
+
+    function checkAnswer() {
+        const q = gameQuests[currentLevel];
+        const inputElem = document.getElementById('answerInput');
+        let userAnswer = inputElem.value.trim();
+        let isCorrect = false;
+
+        if (q.type === 'inline') {
+            // ลบช่องว่างและตรวจสอบในอาร์เรย์คำตอบ
+            isCorrect = q.answers.includes(userAnswer.replace(/\s+/g, ''));
+        } else if (q.type === 'textarea') {
+            // ใช้ Regex ตรวจสอบ
+            isCorrect = q.answerRegex.test(userAnswer);
+        }
+
+        if (isCorrect) {
+            score++;
+            document.getElementById('codeArea').style.borderColor = "var(--success)";
+            setTimeout(() => document.getElementById('codeArea').style.borderColor = "#333", 300);
+        } else {
+            document.getElementById('codeArea').classList.add('shake');
+            setTimeout(() => document.getElementById('codeArea').classList.remove('shake'), 500);
+        }
+
+        currentLevel++;
+        if (currentLevel < TOTAL_LEVELS) {
+            loadLevel();
+        } else {
+            endGame();
+        }
+    }
+
+    function endGame() {
+        document.getElementById('gameScreen').classList.remove('active');
+        document.getElementById('resultScreen').classList.add('active');
+        
+        document.getElementById('finalScore').innerText = `${score} / ${TOTAL_LEVELS}`;
+        
+        const winThreshold = Math.ceil(TOTAL_LEVELS * PASS_PERCENTAGE); // 18 คะแนน
+        let result = "";
+
+        if (score >= winThreshold) {
+            document.getElementById('resultTitle').innerText = "🎉 ยินดีด้วยอัศวิน!";
+            document.getElementById('resultTitle').style.color = "var(--success)";
+            document.getElementById('medalIcon').innerText = "🥇";
+            document.getElementById('resultDesc').innerHTML = `คุณผ่านการทดสอบอันโหดร้ายด้วยคะแนน ${score} คะแนน<br>คู่ควรกับเหรียญทองแห่งอาณาจักรไซเบอร์!`;
+            document.getElementById('finalScore').style.color = "var(--success)";
+            document.getElementById('restartBtn').className = "btn-success";
+            document.getElementById('restartBtn').innerText = "เล่นอีกครั้ง";
+            result = "ผ่าน (เหรียญทอง)";
+        } else {
+            document.getElementById('resultTitle').innerText = "💀 พ่ายแพ้...";
+            document.getElementById('resultTitle').style.color = "var(--accent)";
+            document.getElementById('medalIcon').innerText = "💔";
+            document.getElementById('resultDesc').innerHTML = `คุณทำคะแนนได้เพียง ${score} คะแนน (ต้องการ ${winThreshold} เพื่อผ่าน)<br>จงกลับไปฝึกฝนเวทมนตร์มาใหม่!`;
+            document.getElementById('finalScore').style.color = "var(--accent)";
+            document.getElementById('restartBtn').innerText = "ลองใหม่อีกครั้ง";
+            result = "ไม่ผ่าน";
+        }
+
+        saveScore(playerName, score, result);
+    }
+
+    function saveScore(name, finalScore, resultText) {
+        let scores = JSON.parse(localStorage.getItem('pythonQuestScores')) || [];
+        scores.push({ name: name, score: finalScore, result: resultText, date: new Date().toLocaleDateString() });
+        // เรียงลำดับตามคะแนนมากไปน้อย
+        scores.sort((a, b) => b.score - a.score);
+        // เก็บแค่ 10 อันดับแรก
+        scores = scores.slice(0, 10);
+        localStorage.setItem('pythonQuestScores', JSON.stringify(scores));
+    }
+
+    function showLeaderboard() {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('leaderboardScreen').classList.add('active');
+
+        const table = document.getElementById('leaderboardTable');
+        // ล้างข้อมูลเก่า
+        table.innerHTML = `<tr><th>อันดับ</th><th>ชื่ออัศวิน</th><th>คะแนน</th><th>ผลลัพธ์</th></tr>`;
+        
+        let scores = JSON.parse(localStorage.getItem('pythonQuestScores')) || [];
+        
+        if(scores.length === 0) {
+            table.innerHTML += `<tr><td colspan="4" style="text-align:center;">ยังไม่มีผู้กล้าในหอเกียรติยศ</td></tr>`;
+        } else {
+            scores.forEach((s, index) => {
+                let row = `<tr>
+                    <td>${index + 1}</td>
+                    <td>${s.name}</td>
+                    <td>${s.score}</td>
+                    <td class="${s.result.includes('ผ่าน') ? 'text-success' : 'fail-text'}">${s.result}</td>
+                </tr>`;
+                table.innerHTML += row;
+            });
+        }
+    }
+</script>
+
+</body>
+</html>
